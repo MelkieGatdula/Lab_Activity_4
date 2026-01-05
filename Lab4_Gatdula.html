@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Information System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; box-sizing: border-box;}
+
+        body { font-family: 'Segoe UI'; background-color: #f8f9fc;}
+
+        header {
+            background-color: #2d3e7f;
+            padding: 16px 24px;
+            display: flex;
+            color: white;
+        }
+
+        /* design of buttons and search at header */
+        .top-actions {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        /* buttons at the top */
+        button {
+            background-color: #4a5a9f;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            gap: 6px;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        button:hover { background-color: #5a6aaf; }
+
+        /* dropdown in sort, filter, and view buttons */
+        .dropdown {position: relative; display: inline-block;}
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 160px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 6px;
+            overflow: hidden;
+            top: 40px;
+        }
+
+        .dropdown-content button {
+            color: #333;
+            background: white;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            width: 100%;
+            text-align: left;
+            border-radius: 0;
+        }
+
+        .dropdown-content button:hover {background-color: #f8f9fc;}
+
+        .dropdown-content button.active-item {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            font-weight: 600;
+        }
+
+        .dropdown-content .divider {
+            height: 1px;
+            background-color: #e0e0e0;
+            margin: 4px 0;
+        }
+
+        .dropdown.active .dropdown-content {display: block;}
+
+        .search-box {
+            background-color: white;
+            border-radius: 6px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            font-size: 14px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        main.library-dashboard {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            padding: 24px;
+            width: 95%;
+            margin: 0 auto;
+        }
+
+        .top-section {display: flex; gap: 16px;}
+
+        /* add/update form */
+        .form {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            width: 300px;
+            flex-shrink: 0;
+            order: 1;
+        }
+
+        .form p {
+            color: #2d3e7f;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .form-group {margin-bottom: 18px;}
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            color: #4a5a9f;
+            margin-bottom: 7px;
+            font-size: 14.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1.5px solid #d0d7e2;
+            border-radius: 6px;
+            font-size: 14.5px;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus {border-color: #4a5a9f; outline: none;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-message.show {display: block;}
+
+        /* shake animation for button when invalid input*/
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .shake {animation: shake 0.5s;}
+
+        .add-btn {
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            background-color: #4a5a9f;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .add-btn:hover {background-color: #5a6aaf;}
+
+        .summary-section {
+            background: white;
+            padding: 20px 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .summary-header {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d3e7f;
+            margin-bottom: 10px;
+        }
+
+        .summary-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .summary-left, .summary-right {display: flex; gap: 24px; align-items: center;
+        }
+
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+        }
+
+        .summary-item label {
+            font-size: 12px;
+            color: #4a5a9f;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-item .value { font-size: 28px; font-weight: 700; color: #2d3e7f;
+        }
+
+        .overdue-row {
+            background: linear-gradient(to right, #fff5f5, #fde8e8) !important;}
+
+        /* records in table or cards form */
+        .records-section {
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            flex: 1;
+            order: 2;
+        }
+
+        .records-section h3 {
+            color: #2d3e7f;
+            margin-bottom: 10px;
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        /* table design */
+        .records-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13.5px;
+            table-layout: fixed;
+        }
+
+        .records-table th:nth-child(1),
+        .records-table td:nth-child(1) {width: 25%;}
+
+        .records-table th:nth-child(2),
+        .records-table td:nth-child(2) {width: 18%;}
+
+        .records-table th:nth-child(3),
+        .records-table td:nth-child(3) {width: 8%;}
+
+        .records-table th:nth-child(4),
+        .records-table td:nth-child(4) {width: 15%; text-align: center;}
+
+        .records-table th:nth-child(5),
+        .records-table td:nth-child(5) {width: 14%; text-align: center;}
+
+        .records-table th:nth-child(6),
+        .records-table td:nth-child(6) {width: 20%; white-space: nowrap; padding: 8px;
+        }
+
+        .records-table thead {background: #e3f2fd;}
+
+        .records-table th {
+            padding: 12px 14px;
+            text-align: left;
+            font-weight: 600;
+            color: #2d3e7f;
+            border-bottom: 2px solid #2d3e7f;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .records-table td {
+            padding: 12px 14px;
+            color: #4a5a9f;
+            border-bottom: 1px solid #2d3e7f;
+            vertical-align: middle;
+        }
+
+        .records-table tbody tr {transition: all 0.2s ease;}
+
+        .records-table tbody tr:hover {background-color: #e3f2fd;}
+
+        .records-table tbody tr:last-child td {border-bottom: none;}
+
+        .records-table td strong {color: #2d3e7f; font-weight: 600;}
+
+        .status-label {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            display: inline-block;
+        }
+
+        .available {background: linear-gradient(135deg, #e6f7ee, #d4f1e3); color: #28a745; border: 1px solid #c3e6cb;}
+
+        .borrowed {background: linear-gradient(135deg, #fff5e6, #ffe4b3); color: #d39e00; border: 1px solid #ffc107;}
+
+        .overdue {background: linear-gradient(135deg, #fde8e8, #fcd5d5); color: #dc3545; border: 1px solid #f5c6cb;}
+
+        .action-btn {
+            background: #4a5a9f;
+            border: none;
+            cursor: pointer;
+            font-size: 10px;
+            padding: 5px 8px;
+            border-radius: 3px;
+            transition: all 0.2s;
+            color: white;
+            display: inline-block;
+            margin: 1px;
+            white-space: nowrap;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .action-btn:hover {background-color: #5a6aaf; box-shadow: 0 2px 4px rgba(45, 62, 127, 0.3);}
+
+        .action-btn.delete {background-color: #dc3545;}
+
+        .action-btn.delete:hover {background-color: #c82333; box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);}
+
+        .action-btn.borrow-btn {background-color: #28a745;}
+
+        .action-btn.borrow-btn:hover {background-color: #218838; box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+        }
+
+        .action-btn.return-btn {background-color: #ffc107; color: #333;}
+
+        .action-btn.return-btn:hover {background-color: #e0a800; box-shadow: 0 2px 4px rgba(255, 193, 7, 0.3);
+        }
+
+        .actions-cell {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            align-items: center;
+        }
+
+        .empty-state td {
+            text-align: center;
+            padding: 80px 20px;
+            color: #888;
+            font-size: 16px;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #c0c8e0;
+            margin-bottom: 16px;
+            display: block;
+        }
+        
+        /* design for cards */
+        .card-view {display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px;
+        }
+
+        .book-card {
+            background: white;
+            border: 1px solid #e2e6f0;
+            border-radius: 8px;
+            padding: 14px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, #4a5a9f, #2d3e7f);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .book-card:hover {box-shadow: 0 6px 16px rgba(45, 62, 127, 0.12); border-color: #4a5a9f;}
+
+        .book-card.overdue-card { background: linear-gradient(to right, #fff5f5, #fde8e8);}
+
+        .book-card.overdue-card:hover {background: linear-gradient(to right, #ffebeb, #fcd5d5);}
+
+        .book-card h4 {
+            color: #2d3e7f;
+            margin-bottom: 0;
+            font-size: 15px;
+            line-height: 1.3;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .card-author-year {font-size: 12.5px; color: #555; margin: 0;}
+
+        .card-status {margin-top: 8px; margin-bottom: 0;}
+
+        .card-status .status-label {font-size: 10.5px; padding: 4px 10px;}
+
+        .card-borrowed-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+            margin-bottom: 0;
+            font-weight: 600;
+        }
+
+        .card-borrower-name {font-size: 12px; color: #555; margin: 0;}
+
+        .card-borrower-details {font-size: 12px; color: #555; margin: 0;}
+
+        .book-card .card-actions {
+            display: flex;
+            gap: 3px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .book-card .action-btn {
+            font-size: 9.5px;
+            padding: 5px 6px;
+            flex: 0 1 auto;
+            white-space: nowrap;
+            min-width: 0;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        /* popup for borrowing a book */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {color: #2d3e7f; font-size: 20px;}
+
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {color: #000;}
+
+        .hidden {display: none;}
+    </style>
+</head>
+<body>
+    <header>
+        <h2><i class="fa-solid fa-book-open"></i> Library Information System</h2>
+        <div class="top-actions">
+            <!-- sort dropdown button -->
+            <div class="dropdown" id="sortDropdown">
+                <button onclick="toggleDropdown('sortDropdown')">
+                    <i class="fa-solid fa-arrow-down-short-wide"></i> Sort
+                </button>
+                <div class="dropdown-content">
+                    <button id="sortTitle" onclick="setSortField('title')"><i class="fa-solid fa-font"></i> Title</button>
+                    <button id="sortYear" onclick="setSortField('year')"><i class="fa-solid fa-calendar"></i> Year</button>
+                    <div class="divider"></div>
+                    <button id="sortAsc" onclick="setSortOrder(true)"><i class="fa-solid fa-arrow-up"></i> Ascending</button>
+                    <button id="sortDesc" onclick="setSortOrder(false)"><i class="fa-solid fa-arrow-down"></i> Descending</button>
+                </div>
+            </div>
+
+            <!-- filter dropdown button -->
+            <div class="dropdown" id="filterDropdown">
+                <button onclick="toggleDropdown('filterDropdown')">
+                    <i class="fa-solid fa-filter"></i> Filter
+                </button>
+                <div class="dropdown-content">
+                    <button id="filterAll" class="active-item" onclick="filterBooks('all')"><i class="fa-solid fa-list"></i> All Books</button>
+                    <button id="filterBefore" onclick="filterBooks('before2000')"><i class="fa-solid fa-calendar-minus"></i> Before 2000s</button>
+                    <button id="filterAfter" onclick="filterBooks('after2000')"><i class="fa-solid fa-calendar-plus"></i> After 2000s</button>
+                </div>
+            </div>
+
+            <!-- view dropdown button -->
+            <div class="dropdown" id="viewDropdown">
+                <button onclick="toggleDropdown('viewDropdown')">
+                    <i class="fa-solid fa-table-cells-large"></i> View
+                </button>
+                <div class="dropdown-content">
+                    <button id="viewTable" class="active-item" onclick="changeView('table')"><i class="fa-solid fa-table"></i> Table View</button>
+                    <button id="viewCard" onclick="changeView('card')"><i class="fa-solid fa-grip"></i> Card View</button>
+                </div>
+            </div>
+
+            <!-- search box -->
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass" style="color: #4a5a9f;"></i>
+                <input type="text" id="searchInput" placeholder="Search books..." oninput="searchBooks()">
+            </div>
+
+            <!-- reset button -->
+            <button onclick="resetAll()"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+        </div>
+    </header>
+
+    <main class="library-dashboard">
+        <div class="top-section">
+            <!-- form section for adding/updating books -->
+            <div class="form">
+                <p id="formTitle">Add a Book</p>
+                <form id="bookForm">
+                    <!-- hidden field to store index when updating a book -->
+                    <input type="hidden" id="editIndex" value="">
+                    
+                    <!-- title input field -->
+                    <div class="form-group">
+                        <label for="title">Title</label>
+                        <input type="text" id="title" placeholder="Enter book title">
+                        <div class="error-message" id="titleError">This field is required.</div>
+                    </div>
+
+                    <!-- author input field -->
+                    <div class="form-group">
+                        <label for="author">Author</label>
+                        <input type="text" id="author" placeholder="Enter author name">
+                        <div class="error-message" id="authorError">This field is required.</div>
+                    </div>
+
+                    <!-- year input field -->
+                    <div class="form-group">
+                        <label for="year">Year</label>
+                        <input type="number" id="year" placeholder="Enter year">
+                        <div class="error-message" id="yearFieldError">Please input valid info.</div>
+                    </div>
+
+                    <!-- duplicate book error message -->
+                    <div class="error-message" id="duplicateError">This book is already in the library.</div>
+
+                    <!-- submit button (changes text for add/update) -->
+                    <button type="submit" class="add-btn" id="submitBtn">
+                        Add Book
+                    </button>
+                </form>
+            </div>
+
+            <!-- records section for displaying books -->
+            <div class="records-section">
+                <h3>Books Collection</h3>
+                <!-- table view for books -->
+                <table class="records-table" id="tableView">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Year</th>
+                            <th>Status</th>
+                            <th>Borrowed By</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsBody"></tbody>
+                </table>
+                <!-- card view for books (hidden by default) -->
+                <div class="card-view hidden" id="cardView"></div>
+            </div>
+        </div>
+
+        <!-- summary section showing statistics -->
+        <div class="summary-section">
+            <div class="summary-header">Summary</div>
+            <div class="summary-content">
+                <div class="summary-left">
+                    <div class="summary-item">
+                        <label>Available Books</label>
+                        <div class="value" id="availableCount">0</div>
+                    </div>
+                    <div class="summary-item">
+                        <label>Borrowed Books</label>
+                        <div class="value" id="borrowedCount">0</div>
+                    </div>
+                    <div class="summary-item">
+                        <label>Total Books</label>
+                        <div class="value" id="totalCount">0</div>
+                    </div>
+                </div>
+                <div class="summary-right">
+                    <div class="summary-item">
+                        <label>No. of Borrowers</label>
+                        <div class="value" id="borrowersCount">0</div>
+                    </div>
+                    <div class="summary-item">
+                        <label>Overdue Books</label>
+                        <div class="value" id="overdueCount">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- modal popup for borrowing books -->
+    <div id="borrowModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Borrow Book</h3>
+                <span class="close" onclick="closeBorrowModal()">&times;</span>
+            </div>
+            <form id="borrowForm">
+                <!-- borrower name input field -->
+                <div class="form-group">
+                    <label for="borrowerName">Borrower Name </label>
+                    <input type="text" id="borrowerName" placeholder="e.g. Melkie Gatdula">
+                    <div class="error-message" id="nameError">Please input valid info.</div>
+                </div>
+                
+                <!-- borrower year level input field -->
+                <div class="form-group">
+                    <label for="borrowerYear">Year</label>
+                    <input type="text" id="borrowerYear" placeholder="e.g. 2nd Year">
+                    <div class="error-message" id="yearError">Please input valid info.</div>
+                </div>
+                
+                <!-- borrower program input field -->
+                <div class="form-group">
+                    <label for="borrowerProgram">Program</label>
+                    <input type="text" id="borrowerProgram" placeholder="e.g. BSCS">
+                    <div class="error-message" id="programError">Please input valid info.</div>
+                </div>
+                
+                <!-- borrow date input field -->
+                <div class="form-group">
+                    <label for="dateBorrowed">Borrow Date</label>
+                    <input type="date" id="dateBorrowed">
+                    <div class="error-message" id="dateError">This field is required.</div>
+                </div>
+                
+                <!-- borrow submit button -->
+                <button type="submit" class="add-btn">
+                    Borrow
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // represents a borrower in the library system
+        class Borrower {
+            // initializes a borrower with name, ID(year, program), and array of borrowed books
+            constructor(name, id, borrowed = []) {
+                this.name = name;
+                this.id = id;
+                this.borrowed = borrowed;
+            }
+
+            // processes the borrowing of a book
+            borrow(book) {
+                // checks if the book is available for borrowing
+                if (!book.isAvailable) {
+                    alert(`Cannot borrow "${book.title}" It is currently borrowed.`);
+                    return false;
+                }
+                
+                // update book's availability status
+                book.isAvailable = false;
+                
+                // assign borrower information to the book object
+                book.borrowedBy = this.name;               
+                book.borrowerYear = this.id.split(',')[0].trim();
+                book.borrowerProgram = this.id.split(',')[1].trim();
+                book.dateBorrowed = new Date().toISOString().split('T')[0];
+                
+                this.borrowed.push(book);   // add the book to this borrower's borrowed array
+                
+                return true;  // successful borrowing
+            }
+
+            // processes the return of a borrowed book by title
+            returnBook(title) {
+                const index = this.borrowed.findIndex(b => b.title.toLowerCase() === title.toLowerCase());
+                if (index === -1) {return false;}
+                const book = this.borrowed[index];
+                
+                // reset all book borrowing information
+                book.isAvailable = true;
+                book.borrowedBy = '';
+                book.borrowerYear = '';
+                book.borrowerProgram = '';
+                book.dateBorrowed = null;
+                
+                this.borrowed.splice(index, 1);   // remove book from borrower's borrowed array
+                
+                return true;  // successful return of book
+            }
+
+            // generates a human-readable string listing all borrowed books
+            listBorrowedBooks() {
+                if (this.borrowed.length === 0) {
+                    return `${this.name} has borrowed 0 books.`;
+                }
+                
+                const bookTitles = this.borrowed.map(book => book.title).join(', ');
+                return `${this.name} has borrowed ${this.borrowed.length} book${this.borrowed.length > 1 ? 's' : ''}.`;
+            }
+
+            // returns the number of books currently borrowed
+            getBorrowedCount() {
+                return this.borrowed.length;
+            }
+        }
+
+        // represents a book in the library system
+        class Book {
+            // initializes a book with all its properties
+            constructor(title, author, year, isAvailable = true, borrowedBy = '', borrowerYear = '', borrowerProgram = '', dateBorrowed = null) {
+                this.title = title;
+                this.author = author;
+                this.year = parseInt(year);
+                this.isAvailable = isAvailable;
+                this.borrowedBy = borrowedBy;
+                this.borrowerYear = borrowerYear;
+                this.borrowerProgram = borrowerProgram;
+                this.dateBorrowed = dateBorrowed;
+            }
+
+            // checks if a borrowed book is overdue (more than 14 days)
+            isOverdue() {
+                if (!this.dateBorrowed) return false;   // if no borrow date exists, book is not overdue
+                
+                const today = new Date();
+                const borrowed = new Date(this.dateBorrowed);
+                const daysBorrowed = Math.floor((today - borrowed) / (1000 * 60 * 60 * 24));   // calculate days borrowed
+                return daysBorrowed > 14;   // overdue if borrowed for more than 14 days
+            }
+        }
+
+        // main library management object containing all library operations
+        const BooksLibrary = {
+            books: [],   // main array storing all books
+            filteredBooks: [],   // array storing filtered/sorted books for display
+            borrowers: new Map(),   // map storing all borrowers
+            currentView: 'table',   // current view mode (table or card)
+            currentFilter: 'all',   // current filter setting
+            currentSort: { field: null, ascending: true },   // current sort configuration
+            currentBorrowIndex: null,   // index of book being borrowed in modal
+
+            // search functionality with partial keyword matching
+            customSearch(searchTerm, booksArray) {
+                if (!searchTerm) return booksArray;   // if no search term provided, return all books
+                const term = searchTerm.toLowerCase().trim();   // convert search term to lowercase for case-insensitive search
+                
+                // filter the books array
+                return booksArray.filter(book => {
+                    const keywords = term.split(/\s+/);
+                    
+                    // check if word/s match
+                    return keywords.every(keyword => {
+                        const titleMatch = book.title.toLowerCase().includes(keyword);
+                        const authorMatch = book.author.toLowerCase().includes(keyword);
+                        const yearMatch = book.year.toString().includes(keyword);
+
+                        return titleMatch || authorMatch || yearMatch;
+                    });
+                });
+            },
+
+            // adds a new book to the library collection
+            addBook(title, author, year) {
+
+                // ensure year is a valid number (1440 - today's year)
+                const y = parseInt(year);
+                if (isNaN(y) || y < 1440 || y > new Date().getFullYear()) {
+                    return false;
+                }
+
+                // check if book already exists in library(same title, author, and year)
+                const isDuplicate = this.books.some(book => 
+                    book.title.toLowerCase() === title.trim().toLowerCase() && 
+                    book.author.toLowerCase() === author.trim().toLowerCase() &&
+                    book.year === y
+                );
+
+                if (isDuplicate) {return false;}   // if duplicate found, the book will not be added
+
+                this.books.push(new Book(title, author, y));
+                
+                console.log(`Book Added: ${title}(${y}) by ${author}`);
+                
+                this.applyFiltersAndSort();
+                
+                return true;
+            },
+
+            // updates an existing book's information
+            updateBook(index, title, author, year) {
+                // find the real index in the main books array
+                const realIndex = this.books.findIndex(b => 
+                    b.title === this.filteredBooks[index].title && 
+                    b.author === this.filteredBooks[index].author
+                );
+
+                if (realIndex !== -1) {
+                    const oldTitle = this.books[realIndex].title;
+                    
+                    // update book properties
+                    this.books[realIndex].title = title.trim();
+                    this.books[realIndex].author = author.trim();
+                    this.books[realIndex].year = parseInt(year);
+                    
+                    console.log(`Updated book: "${oldTitle}" → "${title}" by ${author}, ${year}`);
+                    
+                    this.applyFiltersAndSort();
+                    
+                    // reset the form back to add form
+                    document.getElementById('bookForm').reset();
+                    document.getElementById('editIndex').value = '';
+                    document.getElementById('formTitle').textContent = 'Add a Book';
+                    document.getElementById('submitBtn').innerHTML = '<i class="fa-solid fa-plus"></i> Add Book';
+                    
+                    return true;
+                }
+                return false;
+            },
+
+            // deletes a book from the library collection
+            deleteBook(index) {
+                if (confirm('Are you sure you want to delete this book?')) {
+                    const book = this.filteredBooks[index];
+                    
+                    // find the real index in the main books array
+                    const realIndex = this.books.findIndex(b => 
+                        b.title === book.title && b.author === book.author
+                    );
+                    
+                    // delete the book
+                    if (realIndex !== -1) {
+                        console.log(`Deleted Book: "${this.books[realIndex].title}" by ${this.books[realIndex].author}`);
+                        this.books.splice(realIndex, 1);
+                        this.applyFiltersAndSort();
+                    }
+                }
+            },
+
+            // processes the borrowing of a book
+            borrowBook(index, borrowerName, borrowerYear, borrowerProgram, dateBorrowed) {
+                const book = this.filteredBooks[index];
+                
+                // find the real index in the main books array
+                const realIndex = this.books.findIndex(b => 
+                    b.title === book.title && b.author === book.author
+                );
+                
+                if (realIndex !== -1) {
+                    const realBook = this.books[realIndex];
+                    
+                    let borrower;
+                    // check if borrower already exists
+                    if (this.borrowers.has(borrowerName)) {
+                        borrower = this.borrowers.get(borrowerName);
+                    } else {
+                        // create new borrower
+                        const borrowerId = `${borrowerYear}, ${borrowerProgram}`;
+                        borrower = new Borrower(borrowerName, borrowerId);
+                        
+                        this.borrowers.set(borrowerName, borrower);
+                    }
+                    
+                    // process the borrow operation
+                    if (borrower.borrow(realBook)) {
+                        realBook.dateBorrowed = dateBorrowed;
+                        
+                        console.log(`"${book.title}" successfully borrowed by ${borrowerName} (${borrowerYear}, ${borrowerProgram})`);
+                        
+                        console.log(borrower.listBorrowedBooks());
+                        
+                        this.applyFiltersAndSort();
+                    }
+                }
+            },
+
+            // processes the return of a borrowed book
+            returnBook(index) {
+                const book = this.filteredBooks[index];
+                
+                // find the real index in the main books array
+                const realIndex = this.books.findIndex(b => 
+                    b.title === book.title && b.author === book.author
+                );
+                
+                if (realIndex !== -1) {
+                    const realBook = this.books[realIndex];
+                    
+                    const borrowerName = realBook.borrowedBy;
+                    
+                    // process return through borrower object if exists
+                    if (this.borrowers.has(borrowerName)) {
+                        const borrower = this.borrowers.get(borrowerName);
+                        
+                        if (borrower.returnBook(realBook.title)) {
+                            console.log(`Return Book: "${book.title}" returned by ${borrowerName}`);
+                            console.log(borrower.listBorrowedBooks());
+                        }
+                    } else {
+                        // manually reset book if borrower not found
+                        realBook.isAvailable = true;
+                        realBook.borrowedBy = '';
+                        realBook.borrowerYear = '';
+                        realBook.borrowerProgram = '';
+                        realBook.dateBorrowed = null;
+                        
+                        console.log(`Return Book: "${book.title}"`);
+                    }
+                    this.applyFiltersAndSort();
+                }
+            },
+
+            // applies current filters, search, and sorting to the books array
+            applyFiltersAndSort() {
+                this.filteredBooks = [...this.books];
+
+                // apply year filter if active
+                if (this.currentFilter === 'before2000') {
+                    this.filteredBooks = this.filteredBooks.filter(book => book.year < 2000);
+                    console.log(`Filtered Results (Books before 2000s). ${this.filteredBooks.length} results found.`);
+                } else if (this.currentFilter === 'after2000') {
+                    this.filteredBooks = this.filteredBooks.filter(book => book.year >= 2000);
+                    console.log(`Filtered Results (Books after 2000s). ${this.filteredBooks.length} results found.`);
+                }
+
+                // apply search filter if search term exists
+                const searchTerm = document.getElementById('searchInput').value;
+                if (searchTerm) {
+                    this.filteredBooks = this.customSearch(searchTerm, this.filteredBooks);
+                    console.log(`Search Results for "${searchTerm}". ${this.filteredBooks.length} results found.`);
+                }
+
+                // apply sorting if sort field is set
+                if (this.currentSort.field === 'title') {
+                    this.filteredBooks.sort((a, b) => {
+                        const cmp = a.title.localeCompare(b.title);
+                        return this.currentSort.ascending ? cmp : -cmp;
+                    });
+                } else if (this.currentSort.field === 'year') {
+                    this.filteredBooks.sort((a, b) => {
+                        return this.currentSort.ascending ? a.year - b.year : b.year - a.year;
+                    });
+                }
+                this.render();
+                this.updateSummary();
+            },
+
+            // updates the summary statistics display
+            updateSummary() {
+                const available = this.books.filter(b => b.isAvailable).length;   // counts available books
+                const borrowed = this.books.filter(b => !b.isAvailable).length;   // counts borrowed books
+                const total = this.books.length;   // counts total books
+                const borrowers = this.borrowers.size;   // counts borrowers
+                const overdueBooks = this.books.filter(b => b.isOverdue());   // counts overdue books
+
+                // update DOM elements with calculated values
+                document.getElementById('availableCount').textContent = available;
+                document.getElementById('borrowedCount').textContent = borrowed;
+                document.getElementById('totalCount').textContent = total;
+                document.getElementById('borrowersCount').textContent = borrowers;
+                document.getElementById('overdueCount').textContent = overdueBooks.length;
+            },
+
+            // renders the books in the current view mode
+            render() {
+                if (this.currentView === 'table') {
+                    this.renderTable();  // display table view
+                } else {
+                    this.renderCards();  // display card view
+                }
+            },
+
+            // renders books in table view format
+            renderTable() {
+                // show table, hide cards
+                document.getElementById('tableView').classList.remove('hidden');
+                document.getElementById('cardView').classList.add('hidden');
+
+                const tbody = document.getElementById('recordsBody');
+                const thead = document.querySelector('.records-table thead');
+
+                // if no books to display, show empty state message
+                if (this.filteredBooks.length === 0) {
+                    thead.style.display = 'none';
+                    tbody.innerHTML = `
+                        <tr class="empty-state">
+                            <td colspan="6">
+                                <i class="fa-solid fa-book-open"></i>
+                                <div>No books found</div>
+                            </td>
+                        </tr>`;
+                    return;
+                }
+                thead.style.display = '';
+                tbody.innerHTML = '';
+
+                // create a row for each book
+                this.filteredBooks.forEach((book, i) => {
+                    const row = document.createElement('tr');
+                    
+                    // format borrower information for display
+                    const borrowerInfo = book.borrowedBy ? 
+                        `${book.borrowedBy}<br><small style="color: #666;">${book.borrowerYear}, ${book.borrowerProgram}</small>` : 
+                        '-';
+
+                    // highlight overdue books with special styling
+                    if (book.isOverdue()) {
+                        row.className = 'overdue-row';
+                    }
+
+                    // determine status label based on book state
+                    let statusLabel;
+                    if (book.isOverdue()) {
+                        statusLabel = '<span class="status-label overdue">Overdue</span>';
+                    } else if (book.isAvailable) {
+                        statusLabel = '<span class="status-label available">Available</span>';
+                    } else {
+                        statusLabel = '<span class="status-label borrowed">Borrowed</span>';
+                    }
+
+                    // show update button only when searching and book matches search
+                    const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+                    const showUpdateButton = searchTerm && (
+                        book.title.toLowerCase().includes(searchTerm) || 
+                        book.author.toLowerCase().includes(searchTerm)
+                    );
+                    
+                    // build table row HTML
+                    row.innerHTML = `
+                        <td><strong>${book.title}</strong></td>
+                        <td>${book.author}</td>
+                        <td>${book.year}</td>
+                        <td>${statusLabel}</td>
+                        <td>${borrowerInfo}</td>
+                        <td>
+                            <div class="actions-cell">
+                                ${book.isAvailable ? 
+                                    `<button class="action-btn borrow-btn" onclick="openBorrowModal(${i})">
+                                        Borrow
+                                    </button>` :
+                                    `<button class="action-btn return-btn" onclick="BooksLibrary.returnBook(${i})">
+                                        Return
+                                    </button>`
+                                }
+                                ${showUpdateButton ? 
+                                    `<button class="action-btn" onclick="editBook(${i})">
+                                        Update
+                                    </button>` : ''
+                                }
+                                <button class="action-btn delete" onclick="BooksLibrary.deleteBook(${i})">
+                                    Delete
+                                </button>
+                            </div>
+                        </td>`;
+                    
+                    tbody.appendChild(row);
+                });
+            },
+
+            // renders books in card view format
+            renderCards() {
+                // hide table, show cards
+                document.getElementById('tableView').classList.add('hidden');
+                document.getElementById('cardView').classList.remove('hidden');
+
+                const cardView = document.getElementById('cardView');
+
+                // if no books to display, show empty state message
+                if (this.filteredBooks.length === 0) {
+                    cardView.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 80px 20px; color: #888;">
+                            <i class="fa-solid fa-book-open-reader" style="font-size: 64px; color: #c0c8e0; margin-bottom: 16px;"></i>
+                            <div style="font-size: 16px;">No books found</div>
+                            <small style="color:#aaa;">Try adjusting your search or filters</small>
+                        </div>`;
+                    return;
+                }
+
+                cardView.innerHTML = '';
+
+                // create a card for each book
+                this.filteredBooks.forEach((book, i) => {
+                    const card = document.createElement('div');
+                    card.className = 'book-card';
+
+                    // apply special styling for overdue books
+                    if (book.isOverdue()) {
+                        card.classList.add('overdue-card');
+                    }
+
+                    // determine status label based on book state
+                    let statusLabel;
+                    if (book.isOverdue()) {
+                        statusLabel = '<span class="status-label overdue">Overdue</span>';
+                    } else if (book.isAvailable) {
+                        statusLabel = '<span class="status-label available">Available</span>';
+                    } else {
+                        statusLabel = '<span class="status-label borrowed">Borrowed</span>';
+                    }
+
+                    // only shows borrower info if book is currently borrowed
+                    const borrowerSection = book.borrowedBy ? 
+                        `<p class="card-borrowed-label">Borrowed by:</p>
+                        <p class="card-borrower-name">${book.borrowedBy}</p>
+                        <p class="card-borrower-details">${book.borrowerYear}, ${book.borrowerProgram}</p>` : '';
+
+                    // show update button only when searching and book matches search
+                    const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+                    const showUpdateButton = searchTerm && (
+                        book.title.toLowerCase().includes(searchTerm) || 
+                        book.author.toLowerCase().includes(searchTerm)
+                    );
+
+                    // build card HTML
+                    card.innerHTML = `
+                        <h4>${book.title}</h4>
+                        <p class="card-author-year">${book.author}, ${book.year}</p>
+                        <p class="card-status">${statusLabel}</p>
+                        ${borrowerSection}
+                        <div class="card-actions">
+                            ${book.isAvailable ? 
+                                `<button class="action-btn borrow-btn" onclick="openBorrowModal(${i})">
+                                    Borrow
+                                </button>` :
+                                `<button class="action-btn return-btn" onclick="BooksLibrary.returnBook(${i})">
+                                    Return
+                                </button>`
+                            }
+                            ${showUpdateButton ? 
+                                `<button class="action-btn" onclick="editBook(${i})">
+                                    Update
+                                </button>` : ''
+                            }
+                            <button class="action-btn delete" onclick="BooksLibrary.deleteBook(${i})">
+                                Delete
+                            </button>
+                        </div>
+                    `;
+                    
+                    cardView.appendChild(card);
+                });
+            }
+        };
+
+        // flag to track if book form has been submitted
+        let bookFormSubmitted = false;
+
+        // event listener for title input (hides error message when user types)
+        document.getElementById('title').addEventListener('input', function(e) {
+            const errorElement = document.getElementById('titleError');
+            if (e.target.value.trim()) {
+                errorElement.classList.remove('show');
+            }
+            document.getElementById('duplicateError').classList.remove('show');
+        });
+
+        // event listener for author input (hides error message when user types)
+        document.getElementById('author').addEventListener('input', function(e) {
+            const errorElement = document.getElementById('authorError');
+            if (e.target.value.trim()) {
+                errorElement.classList.remove('show');
+            }
+            document.getElementById('duplicateError').classList.remove('show');
+        });
+
+        // event listener for year input (validates and hides error message when user types)
+        document.getElementById('year').addEventListener('input', function(e) {
+            const errorElement = document.getElementById('yearFieldError');
+            const value = e.target.value.trim();
+            
+            if (value) {
+                const yearNum = parseInt(value);
+                if (!isNaN(yearNum) && yearNum >= 1440 && yearNum <= new Date().getFullYear()) {
+                    errorElement.classList.remove('show');
+                }
+            }
+            document.getElementById('duplicateError').classList.remove('show');
+        });
+
+        // event listener for book form submission (handles add/update operations)
+        document.getElementById('bookForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            bookFormSubmitted = true;
+
+            // get form values
+            const title = document.getElementById('title').value.trim();
+            const author = document.getElementById('author').value.trim();
+            const year = document.getElementById('year').value.trim();
+            const editIndex = document.getElementById('editIndex').value;
+
+            let hasError = false;
+            
+            // validate title field
+            if (!title) {
+                document.getElementById('titleError').classList.add('show');
+                hasError = true;
+            }
+            
+            // validate author field
+            if (!author) {
+                document.getElementById('authorError').classList.add('show');
+                hasError = true;
+            }
+            
+            // validate year field
+            if (!year) {
+                document.getElementById('yearFieldError').textContent = 'This field is required.';
+                document.getElementById('yearFieldError').classList.add('show');
+                hasError = true;
+            } else {
+                const yearNum = parseInt(year);
+                // validate year (1440 to today's year)
+                if (isNaN(yearNum) || yearNum < 1440 || yearNum > new Date().getFullYear()) {
+                    document.getElementById('yearFieldError').textContent = 'Please input valid info.';
+                    document.getElementById('yearFieldError').classList.add('show');
+                    hasError = true;
+                }
+            }
+            
+            // show shake animation on button if there are validation errors
+            if (hasError) {
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.classList.add('shake');
+                setTimeout(() => {
+                    submitBtn.classList.remove('shake');
+                }, 500);
+                return;
+            }
+
+            // update existing book
+            if (editIndex !== '') {
+                if (BooksLibrary.updateBook(parseInt(editIndex), title, author, year)) {
+                    // clear all error messages on successful update
+                    document.getElementById('titleError').classList.remove('show');
+                    document.getElementById('authorError').classList.remove('show');
+                    document.getElementById('yearFieldError').classList.remove('show');
+                    document.getElementById('duplicateError').classList.remove('show');
+                    bookFormSubmitted = false;
+                }
+            } else {
+                // add new book
+                const yearNum = parseInt(year);
+                
+                // check for duplicate book before adding
+                const isDuplicate = BooksLibrary.books.some(book => 
+                    book.title.toLowerCase() === title.toLowerCase() && 
+                    book.author.toLowerCase() === author.toLowerCase() &&
+                    book.year === yearNum
+                );
+                
+                // show duplicate error if book already exists
+                if (isDuplicate) {
+                    document.getElementById('duplicateError').classList.add('show');
+                    const submitBtn = document.getElementById('submitBtn');
+                    submitBtn.classList.add('shake');
+                    setTimeout(() => {
+                        submitBtn.classList.remove('shake');
+                    }, 500);
+                    return;
+                }
+                
+                // add book and reset form on success
+                if (BooksLibrary.addBook(title, author, year)) {
+                    this.reset();
+                    document.getElementById('titleError').classList.remove('show');
+                    document.getElementById('authorError').classList.remove('show');
+                    document.getElementById('yearFieldError').classList.remove('show');
+                    document.getElementById('duplicateError').classList.remove('show');
+                    bookFormSubmitted = false;
+                }
+            }
+        });
+
+        // flag to track if borrow form has been submitted
+        let borrowFormSubmitted = false;
+
+        // event listener for borrower name input (hides error message when user types)
+        document.getElementById('borrowerName').addEventListener('input', function(e) {
+            const errorElement = document.getElementById('nameError');
+            if (e.target.value.trim()) {
+                errorElement.classList.remove('show');
+            }
+        });
+
+        // event listener for borrower year input (hides error message when user types)
+        document.getElementById('borrowerYear').addEventListener('input', function(e) {
+            const errorElement = document.getElementById('yearError');
+            if (e.target.value.trim()) {
+                errorElement.classList.remove('show');
+            }
+        });
+
+        // event listener for borrower program input (hides error message when user types)
+        document.getElementById('borrowerProgram').addEventListener('input', function(e) {
+            const errorElement = document.getElementById('programError');
+            if (e.target.value.trim()) {
+                errorElement.classList.remove('show');
+            }
+        });
+
+        // event listener for borrow date input (hides error message when user types)
+        document.getElementById('dateBorrowed').addEventListener('input', function(e) {
+            const errorElement = document.getElementById('dateError');
+            if (e.target.value) {
+                errorElement.classList.remove('show');
+            }
+        });
+
+        // event listener for borrow form submission
+        document.getElementById('borrowForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            borrowFormSubmitted = true;
+            
+            // get form values
+            const borrowerName = document.getElementById('borrowerName').value.trim();
+            const borrowerYear = document.getElementById('borrowerYear').value.trim();
+            const borrowerProgram = document.getElementById('borrowerProgram').value.trim();
+            const dateBorrowed = document.getElementById('dateBorrowed').value;
+            
+            let hasError = false;
+            
+            // validates borrower's name input
+            if (!borrowerName) {
+                document.getElementById('nameError').textContent = 'This field is required.';
+                document.getElementById('nameError').classList.add('show');
+                hasError = true;
+            } else {
+                const namePattern = /^[A-Za-z]{2,}(\s+[A-Za-z]{2,})+$/;
+                if (!namePattern.test(borrowerName)) {
+                    document.getElementById('nameError').textContent = 'Please input valid info.';
+                    document.getElementById('nameError').classList.add('show');
+                    hasError = true;
+                }
+            }
+            
+            // validates borrower's year input
+            if (!borrowerYear) {
+                document.getElementById('yearError').textContent = 'This field is required.';
+                document.getElementById('yearError').classList.add('show');
+                hasError = true;
+            } else {
+                const yearPattern = /^(1st|2nd|3rd|[456]th)\s+Year$/;
+                if (!yearPattern.test(borrowerYear)) {
+                    document.getElementById('yearError').textContent = 'Please input valid info.';
+                    document.getElementById('yearError').classList.add('show');
+                    hasError = true;
+                }
+            }
+            
+            // validates borrower's program input
+            if (!borrowerProgram) {
+                document.getElementById('programError').textContent = 'This field is required.';
+                document.getElementById('programError').classList.add('show');
+                hasError = true;
+            } else {
+                const dashCount = (borrowerProgram.match(/\-/g) || []).length;
+                const programPattern = /^[A-Za-z]+(\-[A-Za-z]+)*$/;
+                
+                if (!programPattern.test(borrowerProgram) || dashCount > 1) {
+                    document.getElementById('programError').textContent = 'Please input valid info.';
+                    document.getElementById('programError').classList.add('show');
+                    hasError = true;
+                }
+            }
+            
+            // validates borrow date input
+            if (!dateBorrowed) {
+                document.getElementById('dateError').classList.add('show');
+                hasError = true;
+            }
+            
+            // if invalid input it wil not submit
+            if (hasError) {
+                return;
+            }
+            
+            // process the borrowing
+            if (BooksLibrary.currentBorrowIndex !== null) {
+                BooksLibrary.borrowBook(BooksLibrary.currentBorrowIndex, borrowerName, borrowerYear, borrowerProgram, dateBorrowed);
+                borrowFormSubmitted = false;
+                closeBorrowModal();
+            }
+        });
+
+        // toggles dropdown menu visibility
+        function toggleDropdown(id) {
+            const dropdown = document.getElementById(id);
+            const allDropdowns = document.querySelectorAll('.dropdown');
+            
+            // close all other dropdowns
+            allDropdowns.forEach(d => {
+                if (d.id !== id) d.classList.remove('active');
+            });
+            
+            // toggle current dropdown
+            dropdown.classList.toggle('active');
+        }
+
+        // sets which field to sort by (title or year)
+        function setSortField(field) {
+            console.log(`Sort settings change to: ${field.toUpperCase()}`);
+            BooksLibrary.currentSort.field = field;
+            BooksLibrary.applyFiltersAndSort();
+            
+            // update active state on sort buttons
+            document.getElementById('sortTitle').classList.remove('active-item');
+            document.getElementById('sortYear').classList.remove('active-item');
+            document.getElementById(`sort${field.charAt(0).toUpperCase() + field.slice(1)}`).classList.add('active-item');
+        }
+
+        // sets sort direction (ascending or descending)
+        function setSortOrder(ascending) {
+            console.log(`Sort order changed to: ${ascending ? 'ASCENDING' : 'DESCENDING'}`);
+            BooksLibrary.currentSort.ascending = ascending;
+            BooksLibrary.applyFiltersAndSort();
+            
+            // update active state on sort order buttons
+            document.getElementById('sortAsc').classList.remove('active-item');
+            document.getElementById('sortDesc').classList.remove('active-item');
+            document.getElementById(ascending ? 'sortAsc' : 'sortDesc').classList.add('active-item');
+        }
+
+        // applies year-based filter
+        function filterBooks(type) {
+            BooksLibrary.currentFilter = type;
+            BooksLibrary.applyFiltersAndSort();
+            document.getElementById('filterDropdown').classList.remove('active');
+            
+            // update active state on filter buttons
+            document.getElementById('filterAll').classList.remove('active-item');
+            document.getElementById('filterBefore').classList.remove('active-item');
+            document.getElementById('filterAfter').classList.remove('active-item');
+            
+            if (type === 'all') {
+                document.getElementById('filterAll').classList.add('active-item');
+            } else if (type === 'before2000') {
+                document.getElementById('filterBefore').classList.add('active-item');
+            } else if (type === 'after2000') {
+                document.getElementById('filterAfter').classList.add('active-item');
+            }
+        }
+
+        // switches between table and card view
+        function changeView(view) {
+            console.log(`View settings change to: ${view.toUpperCase()}`);
+            BooksLibrary.currentView = view;
+            BooksLibrary.render();
+            document.getElementById('viewDropdown').classList.remove('active');
+            
+            // update active state on view buttons
+            document.getElementById('viewTable').classList.remove('active-item');
+            document.getElementById('viewCard').classList.remove('active-item');
+
+            if (view === 'table') {
+                document.getElementById('viewTable').classList.add('active-item');
+            } else if (view === 'card') {
+                document.getElementById('viewCard').classList.add('active-item');
+            }
+        }
+
+        // triggers search when user types in search box
+        function searchBooks() {
+            const searchTerm = document.getElementById('searchInput').value;
+            BooksLibrary.applyFiltersAndSort();
+        }
+
+        // resets all filters, sorting, search, and view to defaults
+        function resetAll() {
+            console.log('Reset all settings.');
+            document.getElementById('searchInput').value = '';   // clear search box
+            
+            // reset all state to defaults
+            BooksLibrary.currentFilter = 'all';
+            BooksLibrary.currentSort = { field: null, ascending: true };
+            BooksLibrary.currentView = 'table';
+            
+            // remove all active indicators from sort dropdown
+            document.querySelectorAll('#sortDropdown .dropdown-content button').forEach(btn => btn.classList.remove('active-item'));
+            
+            // reset filter to "All Books"
+            document.getElementById('filterAll').classList.add('active-item');
+            document.getElementById('filterBefore').classList.remove('active-item');
+            document.getElementById('filterAfter').classList.remove('active-item');
+            
+            // reset view to "Table View"
+            document.getElementById('viewTable').classList.add('active-item');
+            document.getElementById('viewCard').classList.remove('active-item');
+            
+            BooksLibrary.applyFiltersAndSort();
+        }
+
+        // loads book data into form for editing
+        function editBook(index) {
+            const book = BooksLibrary.filteredBooks[index];
+            
+            // populate form fields with book data
+            document.getElementById('title').value = book.title;
+            document.getElementById('author').value = book.author;
+            document.getElementById('year').value = book.year;
+            
+            // store index for update operation
+            document.getElementById('editIndex').value = index;
+            
+            // change form title and button text to indicate update mode
+            document.getElementById('formTitle').textContent = 'Update Book';
+            document.getElementById('submitBtn').innerHTML = 'Update Book';
+            
+            // clear any existing error messages
+            document.getElementById('titleError').classList.remove('show');
+            document.getElementById('authorError').classList.remove('show');
+            document.getElementById('yearFieldError').classList.remove('show');
+            document.getElementById('duplicateError').classList.remove('show');
+        }
+
+        // opens the borrow modal popup for a specific book
+        function openBorrowModal(index) {
+            console.log(`Borrowing a book...`);
+            
+            // store the book index for borrowing operation
+            BooksLibrary.currentBorrowIndex = index;
+            borrowFormSubmitted = false;
+            
+            // clear form fields
+            document.getElementById('borrowerName').value = '';
+            document.getElementById('borrowerYear').value = '';
+            document.getElementById('borrowerProgram').value = '';
+            
+            // set borrow date to today by default
+            document.getElementById('dateBorrowed').value = new Date().toISOString().split('T')[0];
+            
+            // clear any error messages
+            document.getElementById('nameError').classList.remove('show');
+            document.getElementById('yearError').classList.remove('show');
+            document.getElementById('programError').classList.remove('show');
+            document.getElementById('dateError').classList.remove('show');
+            
+            // display the modal
+            document.getElementById('borrowModal').style.display = 'block';
+        }
+
+        // closes the borrow modal popup
+        function closeBorrowModal() {        
+            document.getElementById('borrowModal').style.display = 'none';
+            BooksLibrary.currentBorrowIndex = null;
+        }
+
+        // closes modal when clicking outside of it
+        window.onclick = function(event) {
+            const modal = document.getElementById('borrowModal');
+            if (event.target == modal) {
+                closeBorrowModal();
+            }
+        }
+
+        // closes all dropdowns when clicking outside of them
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('active'));
+            }
+        });
+        
+        // initial render of the library on page load
+        BooksLibrary.render();
+        BooksLibrary.updateSummary();
+        console.log('Library Information System');
+    </script>
+</body>
+</html>
